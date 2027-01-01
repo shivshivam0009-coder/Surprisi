@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ek surprise aapke liye</title>
+<style>
+:root{--navy:#0a1533;--panel:#132250;--gold:#e8bd5a;--cream:#fbf1d6;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--navy);color:var(--cream);font:17px/1.5 Georgia,serif;min-height:100vh;overflow-x:hidden}
+main{max-width:440px;margin:auto;padding:24px 20px 48px;position:relative;z-index:1}
+section{display:none;text-align:center}
+section.on{display:block}
+h1,h2{color:var(--gold);font-weight:400;margin-bottom:14px;overflow-wrap:anywhere}
+label{display:block;text-align:left;margin:12px 0 4px;color:var(--gold);font-size:15px}
+input,textarea{width:100%;background:var(--panel);color:var(--cream);border:1px solid #e8bd5a66;border-radius:10px;padding:11px;font:16px Georgia,serif}
+textarea{min-height:70px}
+button,.btn{display:inline-block;background:var(--gold);color:var(--navy);border:0;border-radius:40px;padding:13px 26px;margin:14px 4px 0;font:bold 16px Georgia,serif;text-decoration:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff}
+[hidden]{display:none!important}
+.note{font-size:14px;opacity:.8;margin-top:10px}
+#tip{background:var(--gold);color:var(--navy);padding:10px;text-align:center;font-size:14px}
+canvas#draw{width:100%;max-width:340px;touch-action:none}
+#door{width:220px;height:300px;margin:20px auto;position:relative;perspective:800px;background:radial-gradient(#fff3c4,var(--gold));border-radius:110px 110px 0 0;cursor:pointer}
+#leaf{position:absolute;inset:0;background:var(--panel);border:4px solid var(--gold);border-radius:inherit;transform-origin:left;transition:transform 1.4s}
+#leaf::after{content:"";position:absolute;right:20px;top:55%;width:14px;height:14px;border-radius:50%;background:var(--gold)}
+#door.open #leaf{transform:rotateY(-105deg)}
+#sky{height:260px;position:relative;overflow:hidden}
+.star{position:absolute;background:none;color:var(--gold);font-size:48px;padding:6px;margin:0;animation:fall 4s linear infinite}
+@keyframes fall{from{top:-70px}to{top:260px}}
+.memory{background:var(--panel);border-radius:10px;padding:10px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+#lantern{width:180px;margin:90px auto 20px;padding:24px 14px;background:linear-gradient(#ffd97a,#e8792b);color:var(--navy);border-radius:50% 50% 24px 24px;box-shadow:0 0 50px #ffb54788;transition:transform 3s ease-in;overflow-wrap:anywhere;font-size:15px}
+#lantern.fly{transform:translateY(-110vh) scale(.6)}
+#heart{background:none;font-size:150px;color:#6d5a3a;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;transition:color 2s,transform 2s}
+#heart.hold{color:var(--gold);transform:scale(1.25)}
+#count{font-size:150px;color:var(--gold);margin-top:80px}
+#msg{white-space:pre-wrap;overflow-wrap:anywhere;font-size:19px;margin-bottom:24px}
+#fw{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
+</style>
+</head>
+<body>
+<div id="tip" hidden>Behtar anubhav ke liye upar ⋮ dabakar “Chrome mein kholo” chunein.</div>
+<canvas id="fw"></canvas>
+<main>
+
+<section id="form">
+<h1>Surprise banaiye</h1>
+<label for="to">Unka naam</label><input id="to" value="lali ji">
+<label for="from">Aapka naam</label><input id="from" value="shiv">
+<label for="message">Message</label><textarea id="message">Aapko naye saal ki dher saari shubhkaamnayein. Aap hain toh sab sundar hai.</textarea>
+<label for="vow">Vaada</label><textarea id="vow">Main humesha aapke saath rahunga, aapke charnon mein, maate.</textarea>
+<label for="m1">Pehli yaad</label><input id="m1" value="Jab hum pehli baar mile">
+<label for="m2">Doosri yaad</label><input id="m2" placeholder="Ek aur pyaari yaad">
+<label for="m3">Teesri yaad</label><input id="m3" placeholder="Ek aur pyaari yaad">
+<label for="cc">Country code</label><input id="cc" inputmode="numeric" value="91">
+<label for="num">Aapka WhatsApp number</label><input id="num" inputmode="numeric" value="96515928">
+<p class="note" id="err" role="alert"></p>
+<button id="make">Link banao</button>
+<div id="out" hidden>
+<label for="link">Aapka link</label><textarea id="link" readonly></textarea>
+<button id="copy">Copy karo</button><a class="btn" id="share" target="_blank" rel="noopener">WhatsApp pe share karo</a>
+<a class="btn" id="preview" target="_blank">Preview dekho</a>
+<p class="note" id="local" hidden>Yeh file abhi aapke phone mein hi hai. Link doosron ke liye tabhi khulega jab file online host hogi.</p>
+</div>
+</section>
+
+<section id="s1"><h2 id="hello"></h2><p>Bindiyon pe ungli chalakar dil banaiye</p><canvas id="draw" width="340" height="320"></canvas></section>
+<section id="s2"><h2>Darwaza tap karke kholiye</h2><div id="door" role="button" tabindex="0" aria-label="Darwaza kholo"><div id="leaf"></div></div></section>
+<section id="s3"><h2>Teeno taare pakdiye</h2><div id="sky"></div><div id="mems"></div><button id="next3" hidden>Aage chaliye</button></section>
+<section id="s4"><h2>Lantern pe foonk maariye</h2><div id="lantern"></div><button id="mic">Mic chalu karo</button><button id="holdfly">Ya 1 second dabaye rakho</button><p class="note" id="micnote"></p></section>
+<section id="s5"><h2>Dil ko 2 second dabaye rakhiye</h2><button id="heart" aria-label="Dil dabao">♥</button></section>
+<section id="s6"><div id="count" aria-live="assertive">3</div></section>
+<section id="s7"><h1 id="wish"></h1><p id="msg"></p><h2 id="sign"></h2>
+<label for="reply">Aapka jawaab</label><textarea id="reply" placeholder="Apna vaada likhiye"></textarea>
+<a class="btn" id="send" target="_blank" rel="noopener">WhatsApp pe vaada bhejo</a></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const show=id=>{document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)};
+const KEYS=['to','from','message','vow','m1','m2','m3','cc','num'];
+const enc=o=>{let s='';new TextEncoder().encode(JSON.stringify(o)).forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const dec=h=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+if(/Instagram/i.test(navigator.userAgent))$('tip').hidden=false;
+addEventListener('hashchange',()=>location.reload());
+
+$('make').onclick=()=>{
+  const d={};KEYS.forEach(k=>d[k]=$(k).value.trim());
+  d.cc=d.cc.replace(/\D/g,'');d.num=d.num.replace(/\D/g,'');
+  let e='';
+  if(!d.to||!d.from)e='Dono naam likhiye.';
+  else if(!d.cc||d.num.length<7)e='Country code aur poora number likhiye.';
+  else if(d.cc==='91'&&d.num.length!==10)e='Bharat ka number 10 ank ka hota hai, abhi '+d.num.length+' ank hain.';
+  $('err').textContent=e;$('out').hidden=!!e;if(e)return;
+  const url=location.href.split('#')[0]+'#'+enc(d);
+  $('link').value=url;$('preview').href=url;
+  $('share').href='https://wa.me/?text='+encodeURIComponent(d.to+', aapke liye ek surprise: '+url);
+  $('local').hidden=/^https?:/.test(location.protocol);
+  $('copy').textContent='Copy karo';
+};
+$('copy').onclick=async()=>{
+  let ok=true;
+  try{await navigator.clipboard.writeText($('link').value)}
+  catch(e){$('link').select();ok=document.execCommand('copy')}
+  $('copy').textContent=ok?'Copy ho gaya':'Link ko dabakar copy karein';
+};
+
+function start(d){
+  $('hello').textContent=d.to;
+  show('s1');heartDraw();
+  $('lantern').textContent=d.vow;
+  $('wish').textContent='Happy New Year 2027, '+d.to;
+  $('msg').textContent=d.message;
+  $('sign').textContent='Aapka, '+d.from;
+
+  const open=()=>{if($('door').classList.contains('open'))return;$('door').classList.add('open');setTimeout(()=>{show('s3');stars(d)},1700)};
+  $('door').onclick=open;
+  $('door').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')open()};
+
+  $('send').onclick=()=>{
+    $('send').href='https://wa.me/'+String(d.cc+d.num).replace(/\D/g,'')+'?text='+encodeURIComponent($('reply').value.trim()||'Mera bhi vaada, hamesha saath.');
+  };
+}
+
+function heartDraw(){
+  const c=$('draw'),x=c.getContext('2d'),pts=[];
+  for(let i=0;i<40;i++){const t=i/40*Math.PI*2;
+    pts.push({x:170+9*16*Math.sin(t)**3,y:145-9*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))})}
+  let down=false,done=false;
+  const paint=()=>{x.clearRect(0,0,340,320);pts.forEach(p=>{x.beginPath();x.arc(p.x,p.y,p.on?7:4,0,7);x.fillStyle=p.on?'#e8bd5a':'#fbf1d677';x.fill()})};
+  const move=e=>{
+    if(!down||done)return;
+    const r=c.getBoundingClientRect(),mx=(e.clientX-r.left)*340/r.width,my=(e.clientY-r.top)*320/r.height;
+    pts.forEach(p=>{if(Math.hypot(p.x-mx,p.y-my)<24)p.on=true});paint();
+    if(pts.filter(p=>p.on).length>=35){done=true;pts.forEach(p=>p.on=true);paint();setTimeout(()=>show('s2'),900)}
+  };
+  c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);move(e)};
+  c.onpointermove=move;c.onpointerup=c.onpointercancel=()=>down=false;
+  paint();
+}
+
+function stars(d){
+  const defs=['Jab hum pehli baar mile','Aapki woh pyaari muskaan','Aapke saath bitaya har pal'];
+  let got=0;
+  [d.m1,d.m2,d.m3].forEach((m,i)=>{
+    const b=document.createElement('button');b.className='star';b.textContent='★';
+    b.setAttribute('aria-label','Taara '+(i+1));
+    b.style.left=(8+i*33)+'%';b.style.animationDelay=(-i*1.4)+'s';
+    b.onpointerdown=b.onclick=()=>{
+      if(!b.isConnected)return;b.remove();
+      const p=document.createElement('p');p.className='memory';p.textContent=m||defs[i];$('mems').appendChild(p);
+      if(++got===3){$('sky').hidden=true;$('next3').hidden=false}
+    };
+    $('sky').appendChild(b);
+  });
+  $('next3').onclick=()=>{show('s4');lantern()};
+}
+
+function lantern(){
+  let flown=false,stream,ac,timer;
+  const stop=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());if(ac)ac.close();stream=ac=null};
+  const fly=()=>{if(flown)return;flown=true;stop();$('lantern').classList.add('fly');setTimeout(()=>{show('s5');heartHold()},3200)};
+  const h=$('holdfly');
+  h.onpointerdown=()=>timer=setTimeout(fly,1000);
+  h.onpointerup=h.onpointerleave=h.onpointercancel=()=>clearTimeout(timer);
+  h.onkeydown=e=>{if(e.key==='Enter')fly()};
+  h.oncontextmenu=e=>e.preventDefault();
+  h.style.userSelect=h.style.webkitUserSelect='none';
+  $('mic').onclick=async()=>{
+    $('mic').disabled=true;
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      if(flown)return stop();
+      ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
+      const an=ac.createAnalyser();ac.createMediaStreamSource(stream).connect(an);
+      const buf=new Uint8Array(an.fftSize);let loud=0;
+      $('micnote').textContent='Ab foonk maariye';
+      (function listen(){
+        if(flown)return;
+        an.getByteTimeDomainData(buf);
+        const rms=Math.sqrt(buf.reduce((s,v)=>s+((v-128)/128)**2,0)/buf.length);
+        loud=rms>.18?loud+1:0;
+        if(loud>8)fly();else requestAnimationFrame(listen);
+      })();
+    }catch(e){$('micnote').textContent='Mic nahi chala. Neeche wala button 1 second dabaye rakhiye.'}
+  };
+}
+
+function heartHold(){
+  const h=$('heart');let t,done=false;
+  const begin=()=>{if(done||h.classList.contains('hold'))return;h.classList.add('hold');t=setTimeout(()=>{done=true;countdown()},2000)};
+  const end=()=>{if(done)return;clearTimeout(t);h.classList.remove('hold')};
+  h.onpointerdown=begin;h.onpointerup=h.onpointercancel=h.onpointerleave=end;
+  h.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();begin()}};h.onkeyup=end;
+  h.oncontextmenu=e=>e.preventDefault();
+}
+
+function countdown(){
+  let n=3;show('s6');
+  const t=setInterval(()=>{if(--n)$('count').textContent=n;else{clearInterval(t);show('s7');fireworks()}},1000);
+}
+
+function fireworks(){
+  const c=$('fw'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  let p=[],f=0;
+  (function draw(){
+    x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,0,c.width,c.height);
+    x.globalCompositeOperation='source-over';
+    if(f++%35===0&&f<600){
+      const cx=Math.random()*c.width,cy=Math.random()*c.height*.5,hue=[42,50,330,190][Math.random()*4|0];
+      for(let i=0;i<60;i++){const a=i/60*7,s=1+Math.random()*3;p.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:70,hue})}
+    }
+    p.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.035;q.l--;x.fillStyle=`hsl(${q.hue} 90% 68%)`;x.fillRect(q.x,q.y,3,3)});
+    p=p.filter(q=>q.l>0);
+    if(f<700)requestAnimationFrame(draw);else x.clearRect(0,0,c.width,c.height);
+  })();
+}
+
+if(location.hash.length>1){
+  try{
+    const raw=dec(location.hash.slice(1)),d={};
+    KEYS.forEach(k=>d[k]=String(raw[k]||''));
+    if(!d.to)throw 0;
+    start(d);
+  }catch(e){show('form');$('err').textContent='Yeh link adhoora ya kharab hai. Bhejne wale se dobara mangwaiye.'}
+}else show('form');
+</script>
+</body>
+</html>
